@@ -87,12 +87,12 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.3.1",
+      "version": "12.26.0",
       "onFail": "error"
     }
   },
   "engines": {
     "node": ">=20"
   },
-  "packageManager": "pnpm@12.3.1"
+  "packageManager": "pnpm@12.26.0"
 }
