@@ -29,4 +29,6 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:pkg
+      # Needs the tarball check:pkg packs.
+      - run: pnpm test:oldest-react
       - run: pnpm build-storybook

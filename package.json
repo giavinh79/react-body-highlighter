@@ -50,6 +50,7 @@
     "analyze": "RSDOCTOR=true rslib build",
     "test": "rstest run",
     "test:watch": "rstest watch",
+    "test:oldest-react": "sh test/oldest-react.sh",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",

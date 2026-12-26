@@ -96,6 +96,9 @@ hamstring
 quadriceps
 abductors
 calves
+left-soleus
+right-soleus
+knees
 gluteal
 
 /* Head */
