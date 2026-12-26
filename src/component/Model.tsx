@@ -49,22 +49,24 @@ export default memo(function Model({
   type = DEFAULT_MODEL_TYPE,
 }: ModelProps) {
   const muscleData = useMemo(() => fillMuscleData(data), [data]);
-  const [focused, setFocused] = useState<number | null>(null);
+  const [focused, setFocused] = useState<Muscle | null>(null);
   const groups = useRef<(SVGGElement | null)[]>([]);
 
-  const { shapes: modelData, navigation } = MODELS[type] ?? MODELS[DEFAULT_MODEL_TYPE];
+  const view = type in MODELS ? type : DEFAULT_MODEL_TYPE;
+  const { shapes: modelData, navigation } = MODELS[view];
   const interactive = onClick != null;
-  // Until a muscle has been focused the Tab stop is wherever Home leads, so the two agree.
-  const current = Math.min(focused ?? navigation.columns[0][0], modelData.length - 1);
+  // Until a muscle of this view has been focused the Tab stop is wherever Home leads, so the two agree.
+  const focusedIndex = modelData.findIndex(({ muscle }) => muscle === focused);
+  const current = focusedIndex === -1 ? navigation.columns[0][0] : focusedIndex;
 
   const select = (muscle: Muscle) => onClick?.({ muscle, data: muscleData[muscle] ?? emptyMuscleData() });
 
-  const moveFocus = (index: number) => {
-    setFocused(index);
-    groups.current[index]?.focus();
-  };
+  const moveFocus = (index: number) => groups.current[index]?.focus();
 
   const handleKeyDown = (event: KeyboardEvent<SVGGElement>, index: number, muscle: Muscle) => {
+    // Alt+Left is Back and Ctrl+Home scrolls the page; those belong to the browser.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
     const step = navigate(navigation, index);
 
     switch (event.key) {
@@ -86,7 +88,8 @@ export default memo(function Model({
         break;
       case 'Enter':
       case ' ':
-        select(muscle);
+        // A held key repeats keydown; a button activates once.
+        if (!event.repeat) select(muscle);
         break;
       default:
         return;
@@ -104,7 +107,7 @@ export default memo(function Model({
         viewBox="0 0 1000 2000"
         style={svgStyle}
         role={interactive ? 'group' : 'img'}
-        aria-label={`${type} body model`}
+        aria-label={`${view} body model`}
       >
         {interactive && <style>{FOCUS_STYLE}</style>}
         {modelData.map((exercise, index) => (
@@ -117,7 +120,7 @@ export default memo(function Model({
             tabIndex={interactive ? (index === current ? 0 : -1) : undefined}
             aria-label={interactive ? readable(exercise.muscle) : undefined}
             onClick={interactive ? () => select(exercise.muscle) : undefined}
-            onFocus={interactive ? () => setFocused(index) : undefined}
+            onFocus={interactive ? () => setFocused(exercise.muscle) : undefined}
             onKeyDown={interactive ? (event) => handleKeyDown(event, index, exercise.muscle) : undefined}
             style={{ cursor: interactive ? 'pointer' : undefined }}
           >
