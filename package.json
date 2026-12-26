@@ -60,7 +60,7 @@
     "build-storybook": "storybook build",
     "size": "size-limit",
     "changeset": "changeset",
-    "release": "pnpm publish --no-git-checks && changeset git-tag"
+    "release": "pnpm view $npm_package_name@$npm_package_version version > /dev/null 2>&1 || (pnpm publish --no-git-checks && changeset git-tag)"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
