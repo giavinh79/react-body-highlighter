@@ -1,4 +1,6 @@
 import { type Muscle, MuscleType } from '../component/metadata';
+import type { NavigationTable } from '../utils';
+
 interface MuscleShape {
   muscle: Muscle;
   svgPoints: string[];
@@ -208,3 +210,21 @@ export const posteriorData: MuscleShape[] = [
     svgPoints: ['698 1957 719 1957 736 1983 719 2132 702 2196 672 2021'],
   },
 ];
+
+/** Indices into `anteriorData`. Regenerate from `muscleNavigation` when its shapes change. */
+export const anteriorNavigation: NavigationTable = {
+  columns: [
+    [7, 5, 0, 1, 2, 8, 9, 10, 11],
+    [6, 3, 4, 12],
+  ],
+  across: [6, 3, 12, 1, 1, 6, 5, 6, 12, 12, 12, 12, 2],
+};
+
+/** Indices into `posteriorData`. Regenerate from `muscleNavigation` when its shapes change. */
+export const posteriorNavigation: NavigationTable = {
+  columns: [
+    [0, 1, 3, 5, 7, 8, 9, 10, 11, 12, 13],
+    [2, 4, 6],
+  ],
+  across: [2, 2, 1, 4, 3, 6, 5, 6, 6, 6, 6, 6, 6, 6],
+};

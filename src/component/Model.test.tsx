@@ -85,6 +85,7 @@ describe('Model', () => {
     expect(button(container, 'head')).toHaveAttribute('tabindex', '0');
 
     fireEvent.keyDown(button(container, 'head'), { key: 'ArrowDown' });
+    expect(button(container, 'neck')).toHaveFocus();
     expect(button(container, 'head')).toHaveAttribute('tabindex', '-1');
     expect(button(container, 'neck')).toHaveAttribute('tabindex', '0');
 
@@ -107,10 +108,13 @@ describe('Model', () => {
     fireEvent.keyDown(button(container, 'abs'), { key: 'End' });
     expect(button(container, 'calves')).toHaveAttribute('tabindex', '0');
 
-    fireEvent.keyDown(button(container, 'calves'), { key: 'ArrowDown' });
-    expect(button(container, 'head')).toHaveAttribute('tabindex', '0');
+    fireEvent.keyDown(button(container, 'calves'), { key: 'Home' });
+    expect(button(container, 'head')).toHaveFocus();
 
-    fireEvent.keyDown(button(container, 'head'), { key: 'Home' });
+    fireEvent.keyDown(button(container, 'head'), { key: 'ArrowUp' });
+    expect(button(container, 'calves')).toHaveFocus();
+
+    fireEvent.keyDown(button(container, 'calves'), { key: 'ArrowDown' });
     expect(button(container, 'head')).toHaveAttribute('tabindex', '0');
   });
 
@@ -138,6 +142,32 @@ describe('Model', () => {
     expect(button(container, 'abs')).toHaveAttribute('tabindex', '0');
   });
 
+  it('keeps the Tab stop on the focused muscle across views, or resets it when the view lacks it', () => {
+    const { container, rerender } = render(<Model onClick={() => {}} />);
+
+    fireEvent.keyDown(button(container, 'head'), { key: 'End' });
+    expect(button(container, 'calves')).toHaveFocus();
+
+    rerender(<Model type="posterior" onClick={() => {}} />);
+    expect(button(container, 'calves')).toHaveAttribute('tabindex', '0');
+
+    fireEvent.keyDown(button(container, 'calves'), { key: 'ArrowDown' });
+    expect(button(container, 'left-soleus')).toHaveFocus();
+
+    rerender(<Model type="anterior" onClick={() => {}} />);
+    expect(button(container, 'head')).toHaveAttribute('tabindex', '0');
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  });
+
+  it('leaves browser shortcuts alone', () => {
+    const { container } = render(<Model onClick={() => {}} />);
+
+    expect(fireEvent.keyDown(button(container, 'head'), { key: 'ArrowLeft', altKey: true })).toBe(true);
+    expect(button(container, 'head')).toHaveAttribute('tabindex', '0');
+    // An unmodified arrow is handled, so the page does not scroll.
+    expect(fireEvent.keyDown(button(container, 'head'), { key: 'ArrowDown' })).toBe(false);
+  });
+
   it('orders the posterior soleus pair left to right', () => {
     const { container } = render(<Model type="posterior" onClick={() => {}} />);
 
@@ -154,6 +184,7 @@ describe('Model', () => {
 
     fireEvent.keyDown(button(container, 'chest'), { key: 'Enter' });
     fireEvent.keyDown(button(container, 'chest'), { key: ' ' });
+    fireEvent.keyDown(button(container, 'chest'), { key: ' ', repeat: true });
     fireEvent.keyDown(button(container, 'chest'), { key: 'a' });
 
     expect(onClick).toHaveBeenCalledTimes(2);
@@ -175,6 +206,7 @@ describe('Model', () => {
     const { container } = render(<Model type={'sideways' as ModelType} />);
 
     expect(polygon(container, 'chest')).toBeInTheDocument();
+    expect(container.querySelector('svg')).toHaveAccessibleName('anterior body model');
   });
 
   it('ignores unknown muscle names from untyped callers', () => {

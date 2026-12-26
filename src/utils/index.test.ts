@@ -1,7 +1,8 @@
 import { describe, expect, it } from '@rstest/core';
 
 import { type Exercise, type Muscle, MuscleType } from '../component/metadata';
-import { fillIntensityColor, fillMuscleData, muscleNavigation } from './index';
+import { anteriorData, anteriorNavigation, posteriorData, posteriorNavigation } from '../assets';
+import { fillIntensityColor, fillMuscleData, muscleNavigation, navigate } from './index';
 
 describe('fillIntensityColor', () => {
   const HIGHLIGHTED_COLORS = ['#ccc', '#bbb'];
@@ -136,5 +137,14 @@ describe('muscleNavigation', () => {
     expect(left.down).toBe(0);
     expect(right.up).toBe(1);
     expect(left.first).toBe(1);
+  });
+});
+
+describe('navigation tables', () => {
+  it.each([
+    ['anterior', anteriorData, anteriorNavigation],
+    ['posterior', posteriorData, posteriorNavigation],
+  ])('ships the %s table muscleNavigation derives from its shapes', (_, shapes, table) => {
+    expect(shapes.map((__, index) => navigate(table, index))).toStrictEqual(muscleNavigation(shapes));
   });
 });
