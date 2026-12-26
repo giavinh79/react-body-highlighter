@@ -69,6 +69,29 @@ export interface MuscleNavigation {
   last: number;
 }
 
+/**
+ * `muscleNavigation` for a whole model, in the form the bundle ships: each column's muscles top to
+ * bottom, and where every muscle crosses to.
+ */
+export interface NavigationTable {
+  columns: number[][];
+  across: number[];
+}
+
+/** Where each arrow key leads from the muscle at `index`. */
+export const navigate = ({ columns, across }: NavigationTable, index: number): MuscleNavigation => {
+  const column = columns.find((indices) => indices.includes(index)) ?? [index];
+  const rank = column.indexOf(index);
+
+  return {
+    up: column[(rank + column.length - 1) % column.length],
+    down: column[(rank + 1) % column.length],
+    across: across[index],
+    first: column[0],
+    last: column[column.length - 1],
+  };
+};
+
 const boundsOf = ({ svgPoints }: { svgPoints: string[] }): Bounds => {
   const coords = svgPoints.flatMap((points) => points.split(/[\s,]+/).map(Number));
   const xs = coords.filter((_, index) => index % 2 === 0);
@@ -130,6 +153,9 @@ const acrossFrom = (others: number[], bounds: Bounds[], from: Bounds): number | 
  * The model reads as two columns, the body down the middle and the arms beside it. Up and Down walk a
  * column top to bottom and wrap at its ends, so descending the torso never detours through an arm.
  * Left and Right cross to the muscle the current one is level with in the other column.
+ *
+ * Not in the bundle: the models ship this precomputed as a `NavigationTable`, and a test holds each
+ * table to what this returns for its shapes.
  */
 export const muscleNavigation = (model: readonly { muscle: Muscle; svgPoints: string[] }[]): MuscleNavigation[] => {
   const bounds = model.map(boundsOf);
