@@ -26,5 +26,5 @@ jobs:
           package_manager: pnpm
           build_script: build
           # The action defaults to npx, which npm rejects because devEngines pins pnpm.
-          # The fallback covers a base branch without size-limit installed.
-          script: sh -c "pnpm exec size-limit --json || echo '[]'"
+          # A base branch without size-limit installed reports nothing; a real run keeps its own exit status.
+          script: sh -c "if [ -x node_modules/.bin/size-limit ]; then pnpm exec size-limit --json; else echo '[]'; fi"
