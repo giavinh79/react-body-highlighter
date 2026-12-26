@@ -6,4 +6,4 @@ pre-commit:
       run: pnpm oxlint {staged_files}
     - name: format
       glob: '*.{ts,tsx,js,cjs,mjs,json,md,yml,yaml}'
-      run: pnpm oxfmt --check {staged_files}
+      run: pnpm oxfmt --check --no-error-on-unmatched-pattern {staged_files}
