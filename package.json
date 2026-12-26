@@ -98,7 +98,7 @@
     "typescript": "^7.0.2"
   },
   "peerDependencies": {
-    "react": ">=16.8.0"
+    "react": ">=16.14.0"
   },
   "devEngines": {
     "packageManager": {
