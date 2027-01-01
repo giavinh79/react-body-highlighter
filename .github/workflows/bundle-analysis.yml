@@ -32,7 +32,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: RSDOCTOR=true pnpm build
       # Comments the size diff against the base branch; on push to master it stores the baseline.
-      - uses: web-infra-dev/rsdoctor-action@2fbd50933702502f12d2bbef5273afbfd829a289 # v1.1.4
+      - uses: web-infra-dev/rsdoctor-action@ce137661a035c6aae7b84ccc68495e10f4f39ff3 # v1.2.2
         with:
           file_path: dist/.rsdoctor/rsdoctor-data.json
           target_branch: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref || github.event.repository.default_branch }}
